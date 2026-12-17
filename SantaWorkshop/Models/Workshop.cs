@@ -61,6 +61,59 @@ namespace SantaWorkshop.Models
             AddRandomOrder();
         }
 
+        public int LoadSleigh()
+        {
+            if(HoursLeft == 0)
+            {
+                return 0;
+            }
+
+            int sum =0;
+            List<Order> delivered= new List<Order>();
+            foreach (Order order in _orders)
+            {
+                if (_workbench.Contains(order.Toy))
+                {
+                    _workbench.Remove(order.Toy);
+                    sum += order.Reward;
+                    delivered.Add(order);
+                }
+            }
+
+            foreach (Order order in delivered)
+            {
+                _orders.Remove(order);
+                AddRandomOrder();
+            }
+            return sum;
+        }
+
+        public bool Build(ToyType toy)
+        {
+            if (CanBuild(toy))
+            {
+                int woodCost = GetWoodCost(toy);
+                int paintCost = GetPaintCost(toy);
+                Wood -= woodCost;
+                Paint -= paintCost;
+                HoursLeft --;
+                Workbench.Add(toy);
+                return true;
+            }
+            return false;
+        }
+
+        public bool CanBuild(ToyType toy)
+        {
+            int woodCost = GetWoodCost(toy);
+            int paintCost = GetPaintCost(toy);
+            if (Wood >= woodCost && Paint >= paintCost && HoursLeft > 0)
+            { 
+                return true;
+            }
+            return false;
+        }
+
         public bool GatherWood()
         {
             if (HoursLeft == 0)

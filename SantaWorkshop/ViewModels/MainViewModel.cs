@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Drawing;
 using CommunityToolkit.Mvvm.Input;
 using SantaWorkshop.Models;
 
@@ -57,9 +58,17 @@ namespace SantaWorkshop.ViewModels
             get { return _recipeLines; }
         }
 
+        public RelayCommand BuildCarCommand { get; }
+
+        public RelayCommand BuildDollCommand { get; }
+
+        public RelayCommand BuildRobotCommand { get; }
+
         public RelayCommand GatherWoodCommand { get; }
 
-        public RelayCommand MixPaintCommand { get; }    
+        public RelayCommand MixPaintCommand { get; }
+
+        public RelayCommand LoadSleighCommand { get; }
 
         public MainViewModel()
         {
@@ -73,9 +82,55 @@ namespace SantaWorkshop.ViewModels
 
             MixPaintCommand = new RelayCommand(MixPaint);
 
+            BuildCarCommand = new RelayCommand(() => BuildToy(ToyType.Car));
+
+            BuildDollCommand = new RelayCommand(() => BuildToy(ToyType.Doll));
+
+            BuildRobotCommand = new RelayCommand(() => BuildToy(ToyType.Robot));
+
+            LoadSleighCommand = new RelayCommand(LoadSleigh);
+
+
             StatusText = "Welcome to Santa's workshop!";
             Refresh();
         }
+
+        private void LoadSleigh()
+        {
+            if (_workshop.HoursLeft == 0)
+            {
+                StatusText = "You loaded the sleigh with toys and earned " + _workshop.Score + " points!";
+            }
+            else
+            {
+                int pointsEarned = _workshop.LoadSleigh();
+                if (pointsEarned == 0)
+                {
+                    StatusText = "You have no toys to load onto the sleigh.";
+
+                }
+                else
+                {
+                    StatusText = "You loaded the sleigh with toys and earned " + pointsEarned + " points!";
+                }
+            }
+            Refresh();
+        }
+
+        private void BuildToy(ToyType toy)
+        {
+            if (_workshop.Build(toy))
+            {
+                StatusText = "You built a " + _workshop.GetToyName(toy) + ".";
+            }
+            else
+            {
+                StatusText = "You don't have enough resources or hours left to build a " + _workshop.GetToyName(toy) + ".";
+            }
+            Refresh();
+        }
+
+
 
         private void GatherWood()
         {
